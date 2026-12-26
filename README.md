@@ -30,6 +30,36 @@ Popular clients that fit these criteria include:
 
 (If you have a non-standard default package index (**Googlers**), you may also need to add `--index https://pypi.org/simple`)
 
+# Use from Batiyao (remote HTTP)
+
+`--transport http` turns the server into a remote MCP service that follows the
+[Batiyao MCP guide](https://developer.batiyao.com/mcp). The default stdio mode is unchanged.
+
+The server still runs on your own computer, next to the browser that shows the notebook. The
+phone reaches it through an https address that you provide, such as a tunnel to port 8000:
+
+```shell
+uvx git+https://github.com/abhinavasr/colab-mcp --transport http --public-url https://colab.example.com
+```
+
+1. Point `https://colab.example.com` at `http://127.0.0.1:8000`, at the root of the host. The
+   skills are found only at the root.
+2. In Batiyao, add the MCP service `https://colab.example.com/mcp`.
+3. On the sign-in page, type the pairing code printed in the terminal.
+4. Ask it to open Colab. The notebook opens in the browser on your computer.
+
+**Security:** a paired client can run any code in your notebook, including on files the notebook
+can reach. Never share the pairing code. Restarting the server signs every client out and makes a
+new code, so remove and add the service again after a restart.
+
+| Address | Sign-in | What it is |
+| --- | --- | --- |
+| `/mcp` | Yes | The MCP endpoint (Streamable HTTP) |
+| `/.well-known/agent-skills/index.json` | No | The Agent Skills index, discovery 0.2.0 |
+| `/.well-known/agent-skills/<name>/SKILL.md` | No | One skill for each job |
+
+The skills are in `src/colab_mcp/skills`. Their digests are computed when the server starts.
+
 # Issues & Discussions
 
 We are using GitHub [discussions](https://github.com/googlecolab/colab-mcp/discussions) as the
