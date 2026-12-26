@@ -24,6 +24,7 @@ from fastmcp import FastMCP
 from fastmcp.utilities import logging as fastmcp_logger
 
 from colab_mcp.auth import PairingOAuthProvider
+from colab_mcp.plugin_key import make_plugin_key
 from colab_mcp.remote import add_remote_tools
 from colab_mcp.session import ColabProxyClient, ColabSessionProxy
 from colab_mcp.skills_index import add_skill_routes
@@ -77,6 +78,11 @@ def parse_args(v):
     )
     parser.add_argument("--host", default="127.0.0.1", help="with http: listen here")
     parser.add_argument("--port", type=int, default=8000, help="with http: listen here")
+    parser.add_argument(
+        "--make-plugin-key",
+        metavar="CLIENT_JSON",
+        help="sign in to Google and print the key for the Batiyao plugin, then exit",
+    )
     args = parser.parse_args(v)
     if args.transport == "http":
         url = urlsplit(args.public_url or "")
@@ -118,8 +124,7 @@ async def run_http(args):
             await notebook.close()
 
 
-async def main_async():
-    args = parse_args(sys.argv[1:])
+async def main_async(args):
     init_logger(args.log)
 
     if args.transport == "http":
@@ -143,4 +148,9 @@ async def main_async():
 
 
 def main() -> None:
-    asyncio.run(main_async())
+    args = parse_args(sys.argv[1:])
+    if args.make_plugin_key:
+        key = make_plugin_key(args.make_plugin_key)
+        print(f"\nYour Google key. Keep it secret, like a password:\n\n{key}\n")
+        return
+    asyncio.run(main_async(args))

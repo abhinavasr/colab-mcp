@@ -1,0 +1,297 @@
+{
+  "batiyao_plugin": "1.1",
+  "name": "colab-runner",
+  "display_name": "Colab Runner",
+  "version": "1.0.0",
+  "description": "Runs Python on your own Google Colab computers and brings back the results and charts. Needs a Google key that you make once on a computer. Not made by Google.",
+  "author": {
+    "name": "abhinavasr",
+    "url": "https://github.com/abhinavasr"
+  },
+  "icon": "plugin/icon.png",
+  "repository": "https://github.com/abhinavasr/colab-mcp",
+  "license": "Apache-2.0",
+  "privacy_policy": "https://github.com/abhinavasr/colab-mcp/blob/main/plugin/PRIVACY.md",
+  "age_rating": "13+",
+  "entry_point": "plugin/plugin.js",
+  "files": [
+    "plugin/plugin.js"
+  ],
+  "tools": [
+    {
+      "name": "run_code",
+      "description": "Runs Python code on the person's Google Colab computer; may spend compute units. It starts a computer if none is on. The code can change or delete files there. Variables are kept for the next run. If the code takes long it returns a run_id at once; poll get_run_status with run_id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The complete Python code. Print the result. Charts made with matplotlib come back as pictures."
+          },
+          "hardware": {
+            "type": "string",
+            "enum": [
+              "any",
+              "gpu"
+            ],
+            "description": "any = the computer that is already on, or an ordinary one. gpu = one with a graphics card, only if the person asked for a GPU."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The first line of the code."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "0 until the code ends, then 100. Colab does not report a percentage."
+          },
+          "message": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "title",
+          "status",
+          "progress",
+          "message",
+          "output"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_run_status",
+      "description": "Checks one run of Colab code and gives its output, with pictures. It does not start a new run.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "description": "The run_id from run_code or list_runs."
+          }
+        },
+        "required": [
+          "run_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The first line of the code."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "description": "0 until the code ends, then 100. Colab does not report a percentage."
+          },
+          "message": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "title",
+          "status",
+          "progress",
+          "message",
+          "output"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_runs",
+      "description": "Lists the last Colab runs started from this phone, newest first. It does not run anything.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "run_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string",
+                  "description": "The first line of the code."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "running",
+                    "succeeded",
+                    "failed"
+                  ]
+                },
+                "progress": {
+                  "type": "integer",
+                  "description": "0 until the code ends, then 100. Colab does not report a percentage."
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "runs"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_computers",
+      "description": "Lists the person's Google Colab computers that are on now. It does not start one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "computers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "computer_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "computers"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "stop_computer",
+      "description": "Turns off one Colab computer and deletes all its files and variables. Running code stops. This can't be undone. Saved notebooks in Google Drive stay.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "computer_id": {
+            "type": "string",
+            "description": "The computer_id from list_computers."
+          }
+        },
+        "required": [
+          "computer_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "computer_id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "computer_id",
+          "message"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "user_config": {
+    "google_key": {
+      "type": "string",
+      "title": "Google key (one line, from colab-mcp --make-plugin-key)",
+      "sensitive": true,
+      "required": true,
+      "sent_to": [
+        "https://oauth2.googleapis.com"
+      ]
+    }
+  },
+  "allowed_hosts": [
+    "https://oauth2.googleapis.com",
+    "https://colaboratory.googleapis.com"
+  ],
+  "host_purposes": {
+    "https://oauth2.googleapis.com": "Turns your Google key into a short sign-in for Colab.",
+    "https://colaboratory.googleapis.com": "Runs your code on your Colab computers and reads the results."
+  },
+  "storage": true,
+  "capabilities": []
+}

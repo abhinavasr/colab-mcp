@@ -30,6 +30,40 @@ Popular clients that fit these criteria include:
 
 (If you have a non-standard default package index (**Googlers**), you may also need to add `--index https://pypi.org/simple`)
 
+# Use from Batiyao (plugin)
+
+This repository is also a [Batiyao AI plugin](https://developer.batiyao.com/ai-plugins). It runs on
+your phone and needs no computer or tunnel once it is set up. It uses Google's hosted Colab service
+(`colaboratory.googleapis.com/mcp`), so code runs on a Colab computer of its own. It does not see or
+change the notebook in your browser: for that, use the remote HTTP mode below.
+
+**1. Make a Google key, once, on a computer**
+
+1. In the [Google Cloud console](https://console.cloud.google.com), make a project and turn on the
+   API `colaboratory.googleapis.com`.
+2. Set up the Google Auth Platform for that project, with yourself as the user. Set its publishing
+   status to **In production**: in **Testing**, Google ends the key after 7 days.
+3. Create an OAuth client of the type **Desktop app** and download its JSON file.
+4. Run this and sign in. It prints the key as one line:
+
+```shell
+uvx git+https://github.com/abhinavasr/colab-mcp --make-plugin-key client_secret.json
+```
+
+The key can run code in Colab as you, so treat it like a password.
+
+**2. Add the plugin**
+
+In Batiyao, open **Connectors**, add `https://github.com/abhinavasr/colab-mcp`, paste the key into its
+settings and switch it on. Then ask with `/colab-runner`.
+
+**Tools:** `run_code`, `get_run_status`, `list_runs`, `list_computers`, `stop_computer`. Colab may
+spend compute units while a computer is on.
+
+**Files:** `batiyao-plugin.json` (the manifest), `plugin/plugin.js` (the code), `plugin/icon.png` and
+[`plugin/PRIVACY.md`](plugin/PRIVACY.md). The tools are listed in both the manifest and the code; the
+tests check that they match. Run them with `node --test tests/plugin_test.mjs`.
+
 # Use from Batiyao (remote HTTP)
 
 `--transport http` turns the server into a remote MCP service that follows the
